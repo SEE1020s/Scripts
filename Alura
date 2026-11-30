@@ -1,0 +1,65 @@
+(async function () {
+    'use strict';
+
+    const multipleQuestionList = document.getElementsByClassName("content__options-wrapper")[0]
+    if (multipleQuestionList){
+        const options = multipleQuestionList.querySelectorAll("li");
+        options.forEach(li => {
+            const radio = li.querySelector('input[type="radio"][data-correct="true"]');
+            if (radio) {
+                radio.click();
+                console.log("Resposta correta:", li.textContent.trim());
+            }
+        });
+        await new Promise(resolve => setTimeout(resolve, 150))
+        document.getElementsByClassName("modal__button modal__button--action --next")[0].click()
+        return
+    }
+
+    const alternativeList = document.querySelector(".blocks");
+    if (alternativeList){
+        const encoded = alternativeList.getAttribute("data-correct-order");
+        const decoded = new TextDecoder().decode(
+            Uint8Array.from(atob(atob(encoded)), char => char.charCodeAt(0))
+        );
+        const list = decoded.split(',').map(item => item.trim());
+        for (const answer of list) {
+            const sortBlocks = alternativeList.querySelector("#sortBlocksOrigin");
+            const radio = [...sortBlocks.querySelectorAll("button.block")]
+                .find(el => el.textContent.trim() === answer);
+            if (radio) {
+                radio.click();
+                await new Promise(resolve => setTimeout(resolve, 500));
+            } else {
+            console.warn("Bloco não encontrado:", answer);
+            }   
+        }
+        alternativeList.querySelector("#submitBlocks").click()
+        await new Promise(resolve => setTimeout(resolve, 150))
+        document.getElementsByClassName("modal__button modal__button--action --next")[0].click()
+        return
+    }
+    const nextButton = document.getElementsByClassName("content__nx-class")[0]
+    const currentUrl = window.location.href
+    if (nextButton){
+        const nextUrl = nextButton.getAttribute('href');
+        const urlParts = currentUrl.split('/');
+        const courseName = urlParts[5];
+        const taskId = urlParts[7];
+        fetch(
+            'https://cursos.alura.com.br/course/' +
+            courseName +
+            '/task/' +
+            taskId +
+            '/mark-video',
+            {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+        ).then(response => {});
+        nextButton.click()
+    }
+})();
