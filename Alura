@@ -1,18 +1,35 @@
 (async function () {
     'use strict';
-
-    const multipleQuestionList = document.getElementsByClassName("content__options-wrapper")[0]
+    
+    var foundAnswer = false
+    const multipleQuestionList = document.querySelector("ol.content__options-wrapper")
     if (multipleQuestionList){
         const options = multipleQuestionList.querySelectorAll("li");
         options.forEach(li => {
             const radio = li.querySelector('input[type="radio"][data-correct="true"]');
             if (radio) {
+                console.log("Type 1")
                 radio.click();
+                foundAnswer = true
                 console.log("Resposta correta:", li.textContent.trim());
             }
         });
-        await new Promise(resolve => setTimeout(resolve, 150))
-        document.getElementsByClassName("modal__button modal__button--action --next")[0].click()
+        if (!foundAnswer){
+           for (const li of options) {
+                const radio = li.querySelector('input[type="radio"]');
+                
+                if (radio) {
+                    radio.click();
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+            }
+        }
+        await new Promise(resolve => setTimeout(resolve, foundAnswer ? 150 : 500))
+        if (document.getElementsByClassName("modal__button modal__button--action --next")[0]){
+            document.getElementsByClassName("modal__button modal__button--action --next")[0].click()
+        } else {
+            document.querySelector("a.content__nx-class").click()
+        }
         return
     }
 
@@ -22,7 +39,11 @@
         const decoded = new TextDecoder().decode(
             Uint8Array.from(atob(atob(encoded)), char => char.charCodeAt(0))
         );
-        const list = decoded.split(',').map(item => item.trim());
+        console.log(atob(atob(encoded)))
+        const list = decoded
+            .split(/(?<=\.),/)
+            .map(item => item.replace(/^,/, '').trim());
+        console.log(list)
         for (const answer of list) {
             const sortBlocks = alternativeList.querySelector("#sortBlocksOrigin");
             const radio = [...sortBlocks.querySelectorAll("button.block")]
@@ -31,15 +52,17 @@
                 radio.click();
                 await new Promise(resolve => setTimeout(resolve, 500));
             } else {
-            console.warn("Bloco não encontrado:", answer);
+                console.warn("Bloco não encontrado:", answer);
             }   
         }
         alternativeList.querySelector("#submitBlocks").click()
         await new Promise(resolve => setTimeout(resolve, 150))
-        document.getElementsByClassName("modal__button modal__button--action --next")[0].click()
+        if (document.getElementsByClassName("modal__button modal__button--action --next")[0]){
+            document.getElementsByClassName("modal__button modal__button--action --next")[0].click()
+        }
         return
     }
-    const nextButton = document.getElementsByClassName("content__nx-class")[0]
+    const nextButton = document.querySelector("a.content__nx-class")
     const currentUrl = window.location.href
     if (nextButton){
         const nextUrl = nextButton.getAttribute('href');
